@@ -61,3 +61,50 @@ Consulta numero 15
 http://localhost:8080/api/v1/informes/recaudacion?desde=2026-11-01T00:00:00&hasta=2026-11-30T23:59:59
 Consulta numero 16
 http://localhost:8080/api/v1/informes/ocupacion
+
+
+
+
+
+
+
+
+Consultas para errores:
+matricula incorrecta:
+http://localhost:8080/api/v1/tickets/entrada
+{
+    "matricula": "123ABC",
+    "tipoPlaza": "normal"
+}
+matricula con ticket activo:
+http://localhost:8080/api/v1/tickets/entrada
+{
+    "matricula": "1111BBB",
+    "tipoPlaza": "normal"
+}
+no hay plaza disponibles:
+http://localhost:8080/api/v1/tickets/entrada
+{
+    "matricula": "5555DDD",
+    "tipoPlaza": "normal"
+}
+Promocion repetida:
+http://localhost:8080/api/v1/tickets/20/descuentos
+{
+    "idPromocion": 1
+}
+mas de 180 mins:
+http://localhost:8080/api/v1/tickets/20/descuentos
+{
+    "idPromocion": 9
+}
+Aplicar promocion a ticket no activo:
+http://localhost:8080/api/v1/tickets/18/descuentos
+{
+    "idPromocion": 7
+}
+Bloquear una plaza ocupada:
+http://localhost:8080/api/v1/plazas/1/estado
+{
+    "estado": "bloqueada"
+}
