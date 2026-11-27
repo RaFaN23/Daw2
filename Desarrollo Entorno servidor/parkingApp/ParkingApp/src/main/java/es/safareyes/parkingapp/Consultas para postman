@@ -1,25 +1,63 @@
-//Endpoint1
- http://localhost:8080/api/v1/plazas
-//endpoint 2
- http://localhost:8080/api/v1/plazas/disponibilidad
- //endpoint5
- http://localhost:8080/api/v1/tarifas/vigente
- //Endpoint8
- http://localhost:8080/api/v1/tickets/1234ABC/importe
- //Endpoint 11
- http://localhost:8080/api/v1/tickets?estado=cerrado
- //endpount 13
- http://localhost:8080/api/v1/promociones
- //endpoint 15
- http://localhost:8080/api/v1/informes/recaudacion?desde=2026-09-28T09:00:00&hasta=2026-09-28T11:00:00
- //endpoint 16
- http://localhost:8080/api/v1/informes/ocupacion
-//Endpoint3
+Consulta numero 1
 http://localhost:8080/api/v1/plazas
-
-
-
-
-
-
-
+Consulta numero 2
+http://localhost:8080/api/v1/plazas/disponibilidad
+Consulta numero 3
+http://localhost:8080/api/v1/plazas
+{
+    "numero": 11,
+    "planta": -1,
+    "tipo": "normal",
+    "estado": "libre"
+}
+Consulta numero 4
+http://localhost:8080/api/v1/plazas/6/estado
+{
+    "estado": "libre"
+}
+Consulta numero 5
+http://localhost:8080/api/v1/tarifas/vigente
+Consulta numero 6
+http://localhost:8080/api/v1/tarifas
+{
+    "minCortesia": 15,
+    "precioPorMin": 0.05,
+    "topeMaximo": 20.00,
+    "fechaAplica": "2026-12-01"
+}
+Consulta numero 7
+http://localhost:8080/api/v1/tickets/entrada
+{
+    "matricula": "7654XYZ",
+    "tipoPlaza": "normal"
+}
+Consulta numero 8
+http://localhost:8080/api/v1/tickets/7654XYZ/importe
+Consulta numero 9
+http://localhost:8080/api/v1/tickets/6/descuentos
+{
+    "idPromocion": 1
+}
+Consulta numero 10
+http://localhost:8080/api/v1/tickets/pagar
+{
+    "matricula": "7654XYZ",
+    "codigoCine": "CINE123"
+}
+Consulta numero 11
+http://localhost:8080/api/v1/tickets?estado=ACTIVO&matricula=7890BCD
+Consulta numero 12
+http://localhost:8080/api/v1/tickets/16
+Consulta numero 13
+http://localhost:8080/api/v1/promociones
+Consulta numero 14
+http://localhost:8080/api/v1/abonados
+{
+    "matricula": "4567BCD",
+    "fechaIni": "2026-11-26",
+    "fechaFin": "2027-11-26"
+}
+Consulta numero 15
+http://localhost:8080/api/v1/informes/recaudacion?desde=2026-11-01T00:00:00&hasta=2026-11-30T23:59:59
+Consulta numero 16
+http://localhost:8080/api/v1/informes/ocupacion
