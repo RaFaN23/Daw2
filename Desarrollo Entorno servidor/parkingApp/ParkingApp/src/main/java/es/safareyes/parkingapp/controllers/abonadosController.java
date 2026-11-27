@@ -18,16 +18,13 @@ public class abonadosController {
 
     @Autowired
     private abonadiService abonadoService;
-
-    // POST /api/v1/abonados
+    //Alta del abonado
     @PostMapping
     public ResponseEntity<abonadoRespuestaDTO> altaAbonado(
             @Valid @RequestBody altaAbonadoDTO datos) {
 
-        // Llamar al servicio para guardar el abonado
         Abonado abonado = abonadoService.altaAbonado(datos);
 
-        // Crear el DTO de respuesta
         abonadoRespuestaDTO respuesta = new abonadoRespuestaDTO(
                 abonado.getId(),
                 abonado.getMatricula(),
@@ -35,7 +32,6 @@ public class abonadosController {
                 abonado.getFechaFin()
         );
 
-        // Devolver HTTP 201 CREATED
         return ResponseEntity.status(HttpStatus.CREATED).body(respuesta);
     }
 }

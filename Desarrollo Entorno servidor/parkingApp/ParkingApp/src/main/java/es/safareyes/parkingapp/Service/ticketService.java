@@ -114,7 +114,6 @@ public class ticketService {
     public entradaTicketRespuestaDTO registrarEntrada(
             entradaTicketDTO datos) {
 
-        // RN-01: Comprobar si la matrícula ya tiene un ticket activo
         String matricula = datos.getMatricula().trim().toUpperCase();
 
         if (ticketsRepositorio.existsByMatriculaAndEstado(matricula, "ACTIVO")) {
@@ -125,8 +124,6 @@ public class ticketService {
             );
         }
 
-
-        // Comprobar el tipo de plaza
         String tipo = datos.getTipoPlaza();
 
         if (tipo == null || tipo.isBlank()) {
@@ -146,11 +143,9 @@ public class ticketService {
         }
 
 
-        // Guardar la hora de entrada
         LocalDateTime horaEntrada = LocalDateTime.now();
 
 
-        // RN-02 y RN-03: Buscar la primera plaza libre
         List<Plaza> plazas = plazaRepositorio.buscarPrimeraPlazaLibre(
                 tipo,
                 PageRequest.of(0, 1)
@@ -167,7 +162,6 @@ public class ticketService {
         Plaza plaza = plazas.get(0);
 
 
-        // RN-04: Buscar la tarifa vigente en el momento de entrada
         Tarifa tarifa = tarifaRepositorio
                 .findFirstByFechaAplicaLessThanEqualOrderByFechaAplicaDesc(
                         horaEntrada.toLocalDate()
@@ -178,12 +172,10 @@ public class ticketService {
                 ));
 
 
-        // Cambiar el estado de la plaza
         plaza.setEstado("ocupada");
         plazaRepositorio.save(plaza);
 
 
-        // Crear el ticket
         Tickets ticket = new Tickets();
 
         ticket.setMatricula(matricula);
@@ -197,7 +189,6 @@ public class ticketService {
         ticket.setTarifa(tarifa);
 
 
-        // Comprobar si la matrícula tiene un abono vigente
         Abonado abonado = abonadoRepositorio.buscarAbonadoVigente(
                 matricula,
                 horaEntrada.toLocalDate()
@@ -206,11 +197,9 @@ public class ticketService {
         ticket.setAbonado(abonado);
 
 
-        // Guardar el ticket
         Tickets ticketGuardado = ticketsRepositorio.save(ticket);
 
 
-        // Devolver los datos necesarios del ticket
         return new entradaTicketRespuestaDTO(
                 ticketGuardado.getId(),
                 ticketGuardado.getMatricula(),
@@ -230,7 +219,6 @@ public class ticketService {
             Integer idTicket,
             aplicarDescuentoDTO datos) {
 
-        // Buscar y bloquear el ticket
         Tickets ticket = ticketsRepositorio.buscarPorIdBloqueado(idTicket)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
@@ -246,7 +234,6 @@ public class ticketService {
         }
 
 
-        // Buscar la promoción
         Promocion promocion = promocionRepositorio.findById(datos.getIdPromocion())
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
@@ -254,7 +241,6 @@ public class ticketService {
                 ));
 
 
-        // Comprobar que la promoción no se haya aplicado anteriormente
         if (descuentoRepositorio.existsByTicketIdAndPromocionId(
                 idTicket, datos.getIdPromocion())) {
 
@@ -265,12 +251,10 @@ public class ticketService {
         }
 
 
-        // Sumar los minutos de descuento que ya tiene el ticket
         Long minutosActuales =
                 descuentoRepositorio.sumarMinutosDescuento(idTicket);
 
 
-        // Obtener los minutos de la nueva promoción
         Integer minutosPromocion = promocion.getMinDescuento();
 
         if (minutosActuales + minutosPromocion > 180) {
@@ -282,7 +266,6 @@ public class ticketService {
         }
 
 
-        // Crear el descuento
         LocalDateTime fecha = LocalDateTime.now();
 
         Descuento descuento = new Descuento();
@@ -295,11 +278,9 @@ public class ticketService {
         descuentoRepositorio.save(descuento);
 
 
-        // Calcular el total de minutos promocionados
         Integer totalMinutos = minutosActuales.intValue() + minutosPromocion;
 
 
-        // Devolver la respuesta
         return new descuentoAplicadoDTO(
                 ticket.getId(),
                 promocion.getId(),
@@ -315,11 +296,9 @@ public class ticketService {
     @Transactional
     public pagoTicketRespuestaDTO pagarTicket(pagarTicketDTO datos) {
 
-        // Obtener la matrícula
         String matricula = datos.getMatricula().trim().toUpperCase();
 
 
-        // Buscar y bloquear el ticket activo
         Tickets ticket = ticketsRepositorio.buscarTicketActivoBloqueado(matricula)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
@@ -327,11 +306,9 @@ public class ticketService {
                 ));
 
 
-        // Guardar la hora de salida
         LocalDateTime horaSalida = LocalDateTime.now();
 
 
-        // Calcular los minutos aparcados, redondeando hacia arriba
         long segundos = java.time.Duration.between(
                 ticket.getHoraEntrada(),
                 horaSalida
@@ -340,13 +317,11 @@ public class ticketService {
         Integer minutos = (int) Math.ceil(segundos / 60.0);
 
 
-        // Obtener los minutos de promociones aplicadas
         Long minutosDescuento = descuentoRepositorio.sumarMinutosDescuento(
                 ticket.getId()
         );
 
 
-        // Comprobar si el cliente tiene un abono vigente
         boolean esAbonado = ticket.getAbonado() != null
                 && !horaSalida.toLocalDate().isBefore(ticket.getAbonado().getFechaIni())
                 && !horaSalida.toLocalDate().isAfter(ticket.getAbonado().getFechaFin());
@@ -356,10 +331,8 @@ public class ticketService {
         BigDecimal importeDescuento = BigDecimal.ZERO;
 
 
-        // Si no es abonado, calcular el importe
         if (!esAbonado) {
 
-            // Calcular cuánto habría pagado sin promociones
             BigDecimal importeSinPromociones = calcularImporte(
                     minutos,
                     0,
@@ -367,7 +340,6 @@ public class ticketService {
             );
 
 
-            // Calcular cuánto debe pagar con las promociones
             importe = calcularImporte(
                     minutos,
                     minutosDescuento.intValue(),
@@ -375,7 +347,6 @@ public class ticketService {
             );
 
 
-            // Calcular el dinero ahorrado con las promociones
             importeDescuento = importeSinPromociones.subtract(importe);
 
             if (importeDescuento.compareTo(BigDecimal.ZERO) < 0) {
@@ -384,7 +355,6 @@ public class ticketService {
         }
 
 
-        // Guardar los datos del cobro
         ticket.setHoraSalida(horaSalida);
         ticket.setMinutos(minutos);
         ticket.setDescuento(BigDecimal.valueOf(minutosDescuento));
@@ -393,7 +363,6 @@ public class ticketService {
         ticket.setEstado("PAGADO");
 
 
-        // Liberar la plaza
         Plaza plaza = ticket.getPlaza();
         plaza.setEstado("libre");
 
@@ -401,7 +370,6 @@ public class ticketService {
         ticketsRepositorio.save(ticket);
 
 
-        // Devolver un DTO para evitar errores de carga diferida
         return new pagoTicketRespuestaDTO(
                 ticket.getId(),
                 ticket.getMatricula(),
@@ -417,49 +385,40 @@ public class ticketService {
     }
 
 
-    // Calcular el importe de un ticket
     private BigDecimal calcularImporte(
             Integer minutos,
             Integer minutosPromocion,
             Tarifa tarifa) {
 
-        // Restar los minutos de promoción
         Integer minutosRestantes = Math.max(
                 0, minutos - minutosPromocion
         );
 
 
-        // Restar los minutos de cortesía
         Integer minutosFacturables = Math.max(
                 0, minutosRestantes - tarifa.getMinCortesia()
         );
 
 
-        // Si no hay minutos que cobrar, el importe es 0
         if (minutosFacturables == 0) {
             return BigDecimal.ZERO;
         }
 
 
-        // Calcular el importe sin aplicar el tope
         BigDecimal importe = tarifa.getPrecioPorMin()
                 .multiply(BigDecimal.valueOf(minutosFacturables));
 
 
-        // Calcular los bloques de 24 horas
         Integer bloques24Horas = (int) Math.ceil(minutos / 1440.0);
 
 
-        // Calcular el importe máximo permitido
         BigDecimal importeMaximo = tarifa.getTopeMaximo()
                 .multiply(BigDecimal.valueOf(bloques24Horas));
 
 
-        // Aplicar el tope máximo
         importe = importe.min(importeMaximo);
 
 
-        // Redondear a dos decimales
         return importe.setScale(2, java.math.RoundingMode.HALF_UP);
     }
 }

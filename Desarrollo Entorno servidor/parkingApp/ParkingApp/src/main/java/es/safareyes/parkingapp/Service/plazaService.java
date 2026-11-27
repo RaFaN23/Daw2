@@ -56,13 +56,11 @@ public class plazaService {
     @Transactional
     public Plaza cambiarEstado(Integer id, String estadoNuevo) {
 
-        // Buscar la plaza por su ID
         Plaza plaza = plazaRepositorio.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "No existe esa plaza"
                 ));
 
-        // Comprobar que el estado sea válido
         if (estadoNuevo == null ||
                 (!estadoNuevo.equalsIgnoreCase("libre") &&
                         !estadoNuevo.equalsIgnoreCase("bloqueada"))) {
@@ -73,7 +71,6 @@ public class plazaService {
             );
         }
 
-        // Comprobar que la plaza no esté ocupada
         if (plaza.getEstado().equalsIgnoreCase("ocupada")) {
 
             throw new ResponseStatusException(
@@ -82,10 +79,8 @@ public class plazaService {
             );
         }
 
-        // Cambiar el estado
         plaza.setEstado(estadoNuevo.toLowerCase());
 
-        // Guardar los cambios
         return plazaRepositorio.save(plaza);
     }
 

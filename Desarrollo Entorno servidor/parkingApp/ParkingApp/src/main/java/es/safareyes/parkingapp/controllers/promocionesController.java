@@ -18,7 +18,7 @@ public class promocionesController {
 
     @Autowired
     private promocionesService promocionesService;
-
+    //Catalogo de promociones
     @GetMapping
     public List<promocionesDTO> catalogoPromociones() {
         return promocionesService.catalogoPromociones();

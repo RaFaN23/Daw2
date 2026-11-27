@@ -16,7 +16,6 @@ import java.util.List;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    // Errores de validacion de los DTO (@NotBlank, @Pattern, etc.)
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<errorRespuestaDTO> controlarErroresValidacion(
             MethodArgumentNotValidException ex,
@@ -40,7 +39,6 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(respuesta);
     }
 
-    // Errores lanzados desde los Services con ResponseStatusException
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<errorRespuestaDTO> controlarErroresService(
             ResponseStatusException ex,

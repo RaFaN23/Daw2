@@ -11,7 +11,7 @@ import java.util.List;
 @Repository
 public interface PromocionRepositorio extends JpaRepository<Promocion,Integer> {
 
-
+    //Catalogo de promociones
     @Query(
             nativeQuery = true,
             value = "SELECT p.* " +

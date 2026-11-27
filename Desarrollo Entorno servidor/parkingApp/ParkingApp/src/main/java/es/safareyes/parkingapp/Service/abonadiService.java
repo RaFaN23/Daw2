@@ -21,7 +21,6 @@ public class abonadiService {
     @Transactional
     public Abonado altaAbonado(altaAbonadoDTO datos) {
 
-        // Comprobar que la fecha de inicio no sea posterior a la fecha de fin
         if (datos.getFechaIni().isAfter(datos.getFechaFin())) {
 
             throw new ResponseStatusException(
@@ -30,15 +29,12 @@ public class abonadiService {
             );
         }
 
-        // Crear el abonado
         Abonado abonado = new Abonado();
 
-        // Guardar los datos recibidos
         abonado.setMatricula(datos.getMatricula().trim().toUpperCase());
         abonado.setFechaIni(datos.getFechaIni());
         abonado.setFechaFin(datos.getFechaFin());
 
-        // Guardar el abonado en la base de datos
         return abonadoRepositorio.save(abonado);
     }
 }

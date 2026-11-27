@@ -22,10 +22,12 @@ public interface TicketsRepositorio extends JpaRepository<Tickets, Integer> {
     @Query(
             value = "SELECT " +
                     "t.matricula AS matricula, " +
-                    "CAST(EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - t.hora_entrada)) / 60 AS INTEGER) AS minutos, " +
+                    "CAST(CEIL(EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - t.hora_entrada)) / 60) AS INTEGER) AS minutos, " +
                     "CAST(GREATEST(0, LEAST(" +
-                    "((EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - t.hora_entrada)) / 60 - tr.min_cortesia) * tr.precio_por_min), " +
-                    "tr.tope_maximo" +
+                    "((CEIL(EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - t.hora_entrada)) / 60) - tr.min_cortesia) * tr.precio_por_min), " +
+                    "(tr.tope_maximo * CEIL(" +
+                    "CEIL(EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - t.hora_entrada)) / 60) / 1440.0" +
+                    "))" +
                     ")) AS NUMERIC(8,2)) AS importe " +
                     "FROM parkingapp.tickets t " +
                     "JOIN parkingapp.tarifa tr ON tr.id = t.id_tarifa " +
@@ -36,7 +38,7 @@ public interface TicketsRepositorio extends JpaRepository<Tickets, Integer> {
     Optional<importeTicket> obtenerImporteActual(
             @Param("matricula") String matricula);
 
-
+    //Importe actual de la matricual
 
     @Query(
             value = "SELECT new es.safareyes.parkingapp.dtos.listadoTickets(" +
@@ -69,7 +71,7 @@ public interface TicketsRepositorio extends JpaRepository<Tickets, Integer> {
             @Param("idUsuario") Integer idUsuario,
             Pageable pageable
     );
-
+    //Lista de tickets
 
     @Query(
             "SELECT new es.safareyes.parkingapp.dtos.detalleTicketBase(" +
@@ -88,7 +90,7 @@ public interface TicketsRepositorio extends JpaRepository<Tickets, Integer> {
     Optional<detalleTicketBase> detalleTicketBase(
             @Param("id") Integer id,
             @Param("idUsuario") Integer idUsuario);
-
+    //Detalle de ticket
 
 
     @Query(
@@ -98,14 +100,16 @@ public interface TicketsRepositorio extends JpaRepository<Tickets, Integer> {
                     "SUM(t.importe) AS recaudacion " +
                     "FROM parkingapp.tickets t " +
                     "WHERE t.estado = 'PAGADO' " +
-                    "AND t.hora_salida >= :desde " +
-                    "AND t.hora_salida <= :hasta " +
+                    "AND t.hora_salida IS NOT NULL " +
+                    "AND (CAST(:desde AS TIMESTAMP) IS NULL OR t.hora_salida >= CAST(:desde AS TIMESTAMP)) " +
+                    "AND (CAST(:hasta AS TIMESTAMP) IS NULL OR t.hora_salida <= CAST(:hasta AS TIMESTAMP)) " +
                     "GROUP BY CAST(t.hora_salida AS DATE) " +
                     "ORDER BY dia"
     )
     List<recaudacionDia> recaudacionPorDia(
             @Param("desde") LocalDateTime desde,
             @Param("hasta") LocalDateTime hasta);
+    //Recaudacion por dia
 
 
     //Esto es por ver los ticket activos y uno de los post
@@ -114,7 +118,7 @@ public interface TicketsRepositorio extends JpaRepository<Tickets, Integer> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT t FROM Tickets t WHERE t.id = :id")
     Optional<Tickets> buscarPorIdBloqueado(@Param("id") Integer id);
-
+    //Buscar ID
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT t FROM Tickets t WHERE t.matricula = :matricula AND t.estado = 'ACTIVO'")
