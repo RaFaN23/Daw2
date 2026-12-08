@@ -31,7 +31,7 @@ public class tarifaController {
         return tarifaService.listarTodasLasTarifas();
     }
 
-    //Nueva plaza
+    //Nueva tarifa
     @PostMapping
     public ResponseEntity<Tarifa> anyadirTarifa(
             @Valid @RequestBody nuevaTarifaDTO nuevaTarifa) {
