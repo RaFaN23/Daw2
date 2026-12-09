@@ -1,3 +1,4 @@
+
 package es.safareyes.parkingapp.Modelos;
 
 import jakarta.persistence.*;
@@ -5,6 +6,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
@@ -24,6 +27,18 @@ public class Usuarios {
 
     @Column(name = "contraseña", nullable = false)
     private String contrasenya;
+
+    @Column(name = "email", nullable = false, unique = true)
+    private String email;
+
+    @Column(name = "rol", nullable = false)
+    private String rol;
+
+    @Column(name = "activo", nullable = false)
+    private Boolean activo;
+
+    @Column(name = "fecha_alta", nullable = false)
+    private LocalDateTime fechaAlta;
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(

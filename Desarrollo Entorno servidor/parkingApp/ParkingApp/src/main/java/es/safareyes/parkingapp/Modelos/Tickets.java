@@ -1,9 +1,11 @@
+
 package es.safareyes.parkingapp.Modelos;
 
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
 import java.util.List;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -23,7 +25,7 @@ public class Tickets {
     @Column(name = "matricula", nullable = false)
     private String matricula;
 
-    @Column(name = "hora_entrada")
+    @Column(name = "hora_entrada", nullable = false)
     private LocalDateTime horaEntrada;
 
     @Column(name = "hora_salida")
@@ -44,7 +46,6 @@ public class Tickets {
     @Column(name = "importe", nullable = false)
     private BigDecimal importe;
 
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(
             name = "numero_plaza",
@@ -53,7 +54,6 @@ public class Tickets {
     )
     private Plaza plaza;
 
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(
             name = "id_tarifa",
@@ -61,11 +61,9 @@ public class Tickets {
     )
     private Tarifa tarifa;
 
-
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_abonado", nullable = true)
+    @JoinColumn(name = "id_abonado")
     private Abonado abonado;
-
 
     @OneToMany(mappedBy = "ticket", fetch = FetchType.LAZY)
     private List<Descuento> descuentos;

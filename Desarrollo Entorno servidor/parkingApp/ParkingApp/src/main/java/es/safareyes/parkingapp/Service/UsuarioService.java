@@ -12,10 +12,5 @@ import java.util.List;
 @RequiredArgsConstructor
 public class UsuarioService {
 
-    private final UsuarioRepositorio usuarioRepositorio;
 
-    @Transactional(readOnly = true)
-    public List<Usuarios> buscarPorContrasenya(String contrasenya) {
-        return usuarioRepositorio.buscarPorContrasenya(contrasenya);
-    }
 }

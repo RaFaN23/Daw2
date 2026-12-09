@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/v1/informes/")
+@RequestMapping("/api/v1/informes")
 public class informeController {
     @Autowired
     private plazaService plazaService;

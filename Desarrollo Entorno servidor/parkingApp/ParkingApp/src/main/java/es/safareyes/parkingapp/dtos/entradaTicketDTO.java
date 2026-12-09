@@ -13,8 +13,8 @@ public class entradaTicketDTO {
 
     @NotBlank(message = "La matrícula es obligatoria")
     @Pattern(
-            regexp = "(?i)^[0-9]{4}[A-ZÑ]{3}$",
-            message = "La matrícula debe tener 4 números y 3 letras"
+            regexp = "(?i)^[0-9]{4}[BCDFGHJKLMNPRSTVWXYZ]{3}$",
+            message = "La matrícula debe tener 4 números y 3 letras válidas"
     )
     private String matricula;
 

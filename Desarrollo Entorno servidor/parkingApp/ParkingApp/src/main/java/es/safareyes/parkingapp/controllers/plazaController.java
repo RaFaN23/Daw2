@@ -32,7 +32,7 @@ public class plazaController {
 
 
     //plazas libres por planta y tipo
-    @GetMapping("disponibilidad")
+    @GetMapping("/disponibilidad")
     public List<plazasLibres> disponibilidad(
             @RequestParam(required = false) Integer planta,
             @RequestParam(required = false) String tipo

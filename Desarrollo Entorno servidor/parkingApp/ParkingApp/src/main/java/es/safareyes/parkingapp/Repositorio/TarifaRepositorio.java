@@ -1,3 +1,4 @@
+
 package es.safareyes.parkingapp.Repositorio;
 
 import es.safareyes.parkingapp.dtos.tarifasVigentes;
@@ -15,12 +16,8 @@ public interface TarifaRepositorio extends JpaRepository<Tarifa, Integer> {
 
     // Obtener la tarifa vigente actualmente
     @Query(
-            value = "SELECT " +
-                    "t.id AS idTarifa, " +
-                    "t.min_cortesia AS minCortesia, " +
-                    "t.precio_por_min AS precioPorMin, " +
-                    "t.tope_maximo AS topeMaximo, " +
-                    "t.fecha_aplica AS fechaAplica " +
+            value = "SELECT t.id, t.min_cortesia, t.precio_por_min, " +
+                    "t.tope_maximo, t.fecha_aplica " +
                     "FROM parkingapp.tarifa t " +
                     "WHERE t.fecha_aplica <= CURRENT_DATE " +
                     "ORDER BY t.fecha_aplica DESC " +
@@ -31,20 +28,16 @@ public interface TarifaRepositorio extends JpaRepository<Tarifa, Integer> {
 
     // Obtener todas las tarifas registradas
     @Query(
-            value = "SELECT " +
-                    "t.id AS idTarifa, " +
-                    "t.min_cortesia AS minCortesia, " +
-                    "t.precio_por_min AS precioPorMin, " +
-                    "t.tope_maximo AS topeMaximo, " +
-                    "t.fecha_aplica AS fechaAplica " +
+            value = "SELECT t.id, t.min_cortesia, t.precio_por_min, " +
+                    "t.tope_maximo, t.fecha_aplica " +
                     "FROM parkingapp.tarifa t " +
                     "ORDER BY t.fecha_aplica DESC",
             nativeQuery = true
     )
     List<tarifasVigentes> listarTodasLasTarifas();
 
-
-
-    //La tarifa mas reciente o activa para el ticket nuevo
-    Optional<Tarifa> findFirstByFechaAplicaLessThanEqualOrderByFechaAplicaDesc(LocalDate fecha);
+    // Buscar la tarifa más reciente para un ticket nuevo
+    Optional<Tarifa> findFirstByFechaAplicaLessThanEqualOrderByFechaAplicaDesc(
+            LocalDate fecha
+    );
 }

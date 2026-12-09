@@ -16,7 +16,7 @@ public class altaAbonadoDTO {
 
     @NotBlank(message = "La matrícula es obligatoria")
     @Pattern(
-            regexp = "^[0-9]{4}[BCDFGHJKLMNPRSTVWXYZ]{3}$",
+            regexp = "(?i)^[0-9]{4}[BCDFGHJKLMNPRSTVWXYZ]{3}$",
             message = "La matrícula no tiene un formato válido"
     )
     private String matricula;

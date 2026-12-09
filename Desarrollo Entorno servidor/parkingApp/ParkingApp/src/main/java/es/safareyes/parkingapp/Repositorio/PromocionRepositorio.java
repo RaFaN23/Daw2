@@ -1,3 +1,4 @@
+
 package es.safareyes.parkingapp.Repositorio;
 
 import es.safareyes.parkingapp.Modelos.Promocion;
@@ -9,12 +10,12 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public interface PromocionRepositorio extends JpaRepository<Promocion,Integer> {
+public interface PromocionRepositorio extends JpaRepository<Promocion, Integer> {
 
-    //Catalogo de promociones
+    // Catálogo de promociones
     @Query(
             nativeQuery = true,
-            value = "SELECT p.* " +
+            value = "SELECT p.id, p.nombre, p.tipo, p.min_descuento " +
                     "FROM parkingapp.promocion p " +
                     "ORDER BY p.nombre"
     )

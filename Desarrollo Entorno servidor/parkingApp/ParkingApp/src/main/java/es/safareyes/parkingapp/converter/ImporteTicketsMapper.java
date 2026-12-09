@@ -1,3 +1,4 @@
+
 package es.safareyes.parkingapp.converter;
 
 import es.safareyes.parkingapp.Modelos.Tickets;
@@ -15,7 +16,6 @@ public interface ImporteTicketsMapper {
     @Mapping(target = "plaza", ignore = true)
     @Mapping(target = "tarifa", ignore = true)
     @Mapping(target = "abonado", ignore = true)
-    @Mapping(target = "promocion", ignore = true)
     Tickets toEntity(importeTicket dto);
 
     List<importeTicket> toDTO(List<Tickets> listEntity);
