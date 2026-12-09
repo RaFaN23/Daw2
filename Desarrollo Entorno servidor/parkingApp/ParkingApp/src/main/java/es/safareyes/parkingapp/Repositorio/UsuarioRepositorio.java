@@ -1,19 +1,17 @@
 package es.safareyes.parkingapp.Repositorio;
 
-import es.safareyes.parkingapp.Modelos.Plaza;
 import es.safareyes.parkingapp.Modelos.Usuarios;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface UsuarioRepositorio extends JpaRepository<Usuarios, Integer> {
 
+    // Lo usa el login: el email es el identificador con el que se inicia sesión
+    Optional<Usuarios> findByEmailIgnoreCase(String email);
 
-
+    List<Usuarios> findByIdEquals(Integer id);
 }

@@ -1,12 +1,11 @@
-
 package es.safareyes.parkingapp.Modelos;
 
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.ToString;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -15,6 +14,7 @@ import java.util.List;
 @Getter
 @Setter
 @NoArgsConstructor
+@ToString(exclude = {"contrasenya", "abonados"})
 public class Usuarios {
 
     @Id
@@ -25,19 +25,21 @@ public class Usuarios {
     @Column(name = "nombre", nullable = false)
     private String nombre;
 
+    // Guarda el hash BCrypt con el prefijo {bcrypt}, nunca la contraseña en claro
     @Column(name = "contraseña", nullable = false)
     private String contrasenya;
 
-    @Column(name = "email", nullable = false, unique = true)
+    @Column(name = "email", nullable = false, unique = true, length = 120)
     private String email;
 
-    @Column(name = "rol", nullable = false)
-    private String rol;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "rol", nullable = false, length = 20)
+    private Rol rol;
 
     @Column(name = "activo", nullable = false)
     private Boolean activo;
 
-    @Column(name = "fecha_alta", nullable = false)
+    @Column(name = "fecha_alta", nullable = false, updatable = false)
     private LocalDateTime fechaAlta;
 
     @ManyToMany(fetch = FetchType.LAZY)

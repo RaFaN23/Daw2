@@ -1,13 +1,16 @@
 package es.safareyes.parkingapp.controllers;
 
+import es.safareyes.parkingapp.Modelos.Rol;
 import es.safareyes.parkingapp.Service.ticketService;
 import es.safareyes.parkingapp.dtos.*;
+import es.safareyes.parkingapp.security.UsuarioDetails;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
@@ -28,10 +31,14 @@ public class ticketController {
             @RequestParam(required = false) LocalDateTime desde,
             @RequestParam(required = false) LocalDateTime hasta,
             @RequestParam(required = false) Integer idUsuario,
-            Pageable pageable) {
+            Pageable pageable,
+            @AuthenticationPrincipal UsuarioDetails quien) {
+
+        // Un ABONADO solo ve sus tickets: el usuario sale del token, no del parámetro
+        Integer idFiltro = esAbonado(quien) ? quien.usuario().getId() : idUsuario;
 
         return ticketService.listarTickets(
-                estado, matricula, desde, hasta, idUsuario, pageable
+                estado, matricula, desde, hasta, idFiltro, pageable
         );
     }
 
@@ -50,9 +57,13 @@ public class ticketController {
     // Consultar detalle de un ticket
     @GetMapping("/{id}")
     public ResponseEntity<detalleTicket> detalleTicket(
-            @PathVariable Integer id) {
+            @PathVariable Integer id,
+            @AuthenticationPrincipal UsuarioDetails quien) {
 
-        return ticketService.obtenerDetalleTicket(id, null)
+        // Si el ticket no es de ese ABONADO, la consulta no lo encuentra y responde 404
+        Integer idFiltro = esAbonado(quien) ? quien.usuario().getId() : null;
+
+        return ticketService.obtenerDetalleTicket(id, idFiltro)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
@@ -96,5 +107,10 @@ public class ticketController {
                 ticketService.pagarTicket(datos);
 
         return ResponseEntity.ok(ticketPagado);
+    }
+
+
+    private boolean esAbonado(UsuarioDetails quien) {
+        return quien.usuario().getRol() == Rol.ABONADO;
     }
 }
