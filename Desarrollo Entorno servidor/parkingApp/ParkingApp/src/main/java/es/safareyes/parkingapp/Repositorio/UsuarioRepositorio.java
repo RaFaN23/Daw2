@@ -1,3 +1,4 @@
+
 package es.safareyes.parkingapp.Repositorio;
 
 import es.safareyes.parkingapp.Modelos.Usuarios;
@@ -10,8 +11,9 @@ import java.util.Optional;
 @Repository
 public interface UsuarioRepositorio extends JpaRepository<Usuarios, Integer> {
 
-    // Lo usa el login: el email es el identificador con el que se inicia sesión
     Optional<Usuarios> findByEmailIgnoreCase(String email);
+
+    boolean existsByEmailIgnoreCase(String email);
 
     List<Usuarios> findByIdEquals(Integer id);
 }
