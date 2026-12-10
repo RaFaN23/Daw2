@@ -2,8 +2,8 @@ package es.safareyes.parkingapp.Service;
 
 import es.safareyes.parkingapp.Modelos.Abonado;
 import es.safareyes.parkingapp.Repositorio.AbonadoRepositorio;
+import es.safareyes.parkingapp.dtos.abonadoListadoDTO;
 import es.safareyes.parkingapp.dtos.altaAbonadoDTO;
-import es.safareyes.parkingapp.dtos.abonadoRespuestaDTO;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -11,7 +11,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -20,24 +19,6 @@ public class abonadiService {
     @Autowired
     private AbonadoRepositorio abonadoRepositorio;
 
-
-
-    // Listar abonados para el panel de administración
-    public List<abonadoRespuestaDTO> listarAbonados() {
-        List<Abonado> abonados = abonadoRepositorio.findAll();
-        List<abonadoRespuestaDTO> respuesta = new ArrayList<>();
-
-        for (Abonado abonado : abonados) {
-            respuesta.add(new abonadoRespuestaDTO(
-                    abonado.getId(),
-                    abonado.getMatricula(),
-                    abonado.getFechaIni(),
-                    abonado.getFechaFin()
-            ));
-        }
-
-        return respuesta;
-    }
 
     // Dar de alta un abonado
     @Transactional
@@ -58,5 +39,21 @@ public class abonadiService {
         abonado.setFechaFin(datos.getFechaFin());
 
         return abonadoRepositorio.save(abonado);
+    }
+
+
+    // Listado de abonados con el nombre de sus titulares
+    @Transactional(readOnly = true)
+    public List<abonadoListadoDTO> listar() {
+        return abonadoRepositorio.listarConTitulares().stream()
+                .map(a -> new abonadoListadoDTO(
+                        a.getId(),
+                        a.getMatricula(),
+                        a.getFechaIni(),
+                        a.getFechaFin(),
+                        a.getUsuarios().stream()
+                                .map(u -> u.getNombre())
+                                .toList()))
+                .toList();
     }
 }

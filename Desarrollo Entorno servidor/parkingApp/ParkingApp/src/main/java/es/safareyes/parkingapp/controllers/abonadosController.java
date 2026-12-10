@@ -2,6 +2,7 @@ package es.safareyes.parkingapp.controllers;
 
 import es.safareyes.parkingapp.Modelos.Abonado;
 import es.safareyes.parkingapp.Service.abonadiService;
+import es.safareyes.parkingapp.dtos.abonadoListadoDTO;
 import es.safareyes.parkingapp.dtos.altaAbonadoDTO;
 import es.safareyes.parkingapp.dtos.abonadoRespuestaDTO;
 
@@ -20,13 +21,13 @@ public class abonadosController {
 
     @Autowired
     private abonadiService abonadoService;
-    //Alta del abonado
-    // Listar todos los abonados
+    // Listado de abonados (solo ADMIN, lo exige SecurityConfig)
     @GetMapping
-    public List<abonadoRespuestaDTO> listarAbonados() {
-        return abonadoService.listarAbonados();
+    public List<abonadoListadoDTO> listar() {
+        return abonadoService.listar();
     }
 
+    //Alta del abonado
     @PostMapping
     public ResponseEntity<abonadoRespuestaDTO> altaAbonado(
             @Valid @RequestBody altaAbonadoDTO datos) {
