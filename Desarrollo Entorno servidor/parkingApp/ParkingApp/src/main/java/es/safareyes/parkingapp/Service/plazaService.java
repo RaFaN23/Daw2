@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.math.BigDecimal;
 
 @Service
 public class plazaService {
@@ -42,7 +43,14 @@ public class plazaService {
 
     //Ocupacion planta
     public List<ocupacionPlanta> ocupacionPlanta() {
-        return plazaRepositorio.ocupacionPorPlanta();
+        List<Object[]> filas = plazaRepositorio.ocupacionPorPlanta();
+        return filas.stream().map(fila -> new ocupacionPlanta(
+                ((Number) fila[0]).intValue(),
+                ((Number) fila[1]).longValue(),
+                ((Number) fila[2]).longValue(),
+                fila[3] == null ? BigDecimal.ZERO : new BigDecimal(fila[3].toString()),
+                fila[4] == null ? BigDecimal.ZERO : new BigDecimal(fila[4].toString())
+        )).toList();
     }
 
 

@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
+import java.sql.Date;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -67,7 +68,12 @@ public class ticketService {
             LocalDateTime desde,
             LocalDateTime hasta) {
 
-        return ticketsRepositorio.recaudacionPorDia(desde, hasta);
+        List<Object[]> filas = ticketsRepositorio.recaudacionPorDia(desde, hasta);
+        return filas.stream().map(fila -> new recaudacionDia(
+                fila[0] instanceof Date fecha ? fecha.toLocalDate() : ((java.time.LocalDate) fila[0]),
+                ((Number) fila[1]).longValue(),
+                fila[2] == null ? BigDecimal.ZERO : new BigDecimal(fila[2].toString())
+        )).toList();
     }
 
 
@@ -380,7 +386,8 @@ public class ticketService {
                 ticket.getDescuento(),
                 ticket.getImporteDescuento(),
                 ticket.getImporte(),
-                ticket.getPlaza().getNumero()
+                ticket.getPlaza().getNumero(),
+                esAbonado
         );
     }
 

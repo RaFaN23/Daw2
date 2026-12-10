@@ -49,7 +49,7 @@ public interface PlazaRepositorio extends JpaRepository<Plaza, Integer> {
                     "COUNT(*) AS total_plazas, " +
                     "SUM(CASE WHEN p.estado = 'ocupada' THEN 1 ELSE 0 END) AS plazas_ocupadas, " +
                     "CAST(SUM(CASE WHEN p.estado = 'ocupada' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0) AS NUMERIC(5,2)) AS porcentaje_ocupacion, " +
-                    "(SELECT CAST(AVG(t.minutos) AS NUMERIC(8,2)) " +
+                    "(SELECT COALESCE(CAST(AVG(t.minutos) AS NUMERIC(8,2)), 0) " +
                     " FROM parkingapp.tickets t " +
                     " JOIN parkingapp.plaza p2 ON p2.numero = t.numero_plaza " +
                     " WHERE p2.planta = p.planta AND t.estado = 'PAGADO') AS estancia_media " +
@@ -57,7 +57,7 @@ public interface PlazaRepositorio extends JpaRepository<Plaza, Integer> {
                     "GROUP BY p.planta " +
                     "ORDER BY p.planta"
     )
-    List<ocupacionPlanta> ocupacionPorPlanta();
+    List<Object[]> ocupacionPorPlanta();
     //ocupacion planta
 
 

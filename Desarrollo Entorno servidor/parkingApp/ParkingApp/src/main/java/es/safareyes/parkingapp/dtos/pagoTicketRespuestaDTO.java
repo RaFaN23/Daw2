@@ -22,4 +22,5 @@ public class pagoTicketRespuestaDTO {
     private BigDecimal importeDescuento;
     private BigDecimal importe;
     private Integer numeroPlaza;
+    private Boolean abonado;
 }

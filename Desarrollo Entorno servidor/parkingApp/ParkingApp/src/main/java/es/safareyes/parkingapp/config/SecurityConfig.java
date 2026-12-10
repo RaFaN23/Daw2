@@ -58,13 +58,15 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/auth/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/tarifas/vigente").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/plazas/disponibilidad").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/promociones").permitAll()
+
 
                         // Solo ADMIN: informes, tarifas, altas de plazas y de abonados
                         .requestMatchers("/api/v1/informes/**").hasRole("ADMIN")
                         .requestMatchers("/api/v1/tarifas/**").hasRole("ADMIN")
+                        .requestMatchers("/api/v1/promociones/**").hasRole("ADMIN")
+                        .requestMatchers("/api/v1/abonados/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/v1/plazas").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.POST, "/api/v1/abonados").hasRole("ADMIN")
+
 
                         // OPERADOR y ADMIN: la operativa diaria del parking
                         .requestMatchers("/api/v1/plazas/**").hasAnyRole("OPERADOR", "ADMIN")

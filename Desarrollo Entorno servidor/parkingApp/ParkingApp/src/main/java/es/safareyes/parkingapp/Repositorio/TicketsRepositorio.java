@@ -106,7 +106,7 @@ public interface TicketsRepositorio extends JpaRepository<Tickets, Integer> {
                     "GROUP BY CAST(t.hora_salida AS DATE) " +
                     "ORDER BY dia"
     )
-    List<recaudacionDia> recaudacionPorDia(
+    List<Object[]> recaudacionPorDia(
             @Param("desde") LocalDateTime desde,
             @Param("hasta") LocalDateTime hasta);
     //Recaudacion por dia

@@ -12,6 +12,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/v1/abonados")
 public class abonadosController {
@@ -19,6 +21,12 @@ public class abonadosController {
     @Autowired
     private abonadiService abonadoService;
     //Alta del abonado
+    // Listar todos los abonados
+    @GetMapping
+    public List<abonadoRespuestaDTO> listarAbonados() {
+        return abonadoService.listarAbonados();
+    }
+
     @PostMapping
     public ResponseEntity<abonadoRespuestaDTO> altaAbonado(
             @Valid @RequestBody altaAbonadoDTO datos) {
